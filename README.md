@@ -165,4 +165,6 @@ flutter run
 
 ## Автор
 
+**Естібай Еркебай** ([@taikmaison](https://github.com/taikmaison))
+
 Разработано в рамках финального проекта курса Flutter.
