@@ -159,7 +159,7 @@ class _HabitDetailScreenState extends State<HabitDetailScreen> {
         }
         final logs = snapshot.data ?? [];
         final completedDates = logs.where((l) => l.completed).map((l) => l.date.toIso8601String().substring(0, 10)).toSet();
-        final streak = _calculateStreak(completedDates);
+        final streak = _calculateStreak(completedDates, widget.habit.weekDays);
 
         return Column(
           children: [
@@ -198,6 +198,8 @@ class _HabitDetailScreenState extends State<HabitDetailScreen> {
   Widget _buildMiniCalendar(Set<String> completedDates) {
     final now = DateTime.now();
     final days = List.generate(28, (i) => now.subtract(Duration(days: 27 - i)));
+    final weekDays = widget.habit.weekDays;
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -211,11 +213,34 @@ class _HabitDetailScreenState extends State<HabitDetailScreen> {
       itemBuilder: (context, index) {
         final day = days[index];
         final key = day.toIso8601String().substring(0, 10);
+        final isScheduled = weekDays.contains(day.weekday);
         final done = completedDates.contains(key);
         final isToday = key == now.toIso8601String().substring(0, 10);
+
+        // Незапланированный день — полупрозрачный
+        if (!isScheduled) {
+          return Container(
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Center(
+              child: Text(
+                '${day.day}',
+                style: TextStyle(fontSize: 10, color: Colors.grey.shade300),
+              ),
+            ),
+          );
+        }
+
         return Container(
           decoration: BoxDecoration(
-            color: done ? _habitColor : (isToday ? _habitColor.withValues(alpha: 0.2) : Colors.grey.shade100),
+            color: done
+                ? _habitColor
+                : (isToday
+                    ? _habitColor.withValues(alpha: 0.2)
+                    : Colors.grey.shade100),
             borderRadius: BorderRadius.circular(6),
             border: isToday ? Border.all(color: _habitColor, width: 1.5) : null,
           ),
@@ -234,10 +259,20 @@ class _HabitDetailScreenState extends State<HabitDetailScreen> {
     );
   }
 
-  int _calculateStreak(Set<String> completedDates) {
+  // Серия учитывает только запланированные дни привычки
+  int _calculateStreak(Set<String> completedDates, List<int> weekDays) {
     int streak = 0;
     var day = DateTime.now();
-    while (true) {
+    // Если сегодня не запланирован — начинаем с вчера
+    if (!weekDays.contains(day.weekday)) {
+      day = day.subtract(const Duration(days: 1));
+    }
+    for (int i = 0; i < 365; i++) {
+      if (!weekDays.contains(day.weekday)) {
+        // Пропускаем незапланированные дни — они не ломают серию
+        day = day.subtract(const Duration(days: 1));
+        continue;
+      }
       final key = day.toIso8601String().substring(0, 10);
       if (completedDates.contains(key)) {
         streak++;

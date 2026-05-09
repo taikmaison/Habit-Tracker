@@ -90,16 +90,25 @@ class _HomeScreenState extends State<HomeScreen> {
         }
         if (state is HabitLoaded) {
           if (state.habits.isEmpty) return _buildEmpty();
-          final completed = state.habits.where((h) => state.isCompletedToday(h.id)).length;
+
+          // Показываем только привычки на сегодняшний день недели
+          final todayWeekday = DateTime.now().weekday;
+          final todaysHabits = state.habits
+              .where((h) => h.weekDays.contains(todayWeekday))
+              .toList();
+
+          if (todaysHabits.isEmpty) return _buildRestDay();
+
+          final completed = todaysHabits.where((h) => state.isCompletedToday(h.id)).length;
           return Column(
             children: [
-              _buildProgress(completed, state.habits.length),
+              _buildProgress(completed, todaysHabits.length),
               Expanded(
                 child: ListView.builder(
-                  itemCount: state.habits.length,
+                  itemCount: todaysHabits.length,
                   padding: const EdgeInsets.only(bottom: 100),
                   itemBuilder: (context, index) {
-                    final habit = state.habits[index];
+                    final habit = todaysHabits[index];
                     return HabitCard(
                       habit: habit,
                       isCompleted: state.isCompletedToday(habit.id),
@@ -156,12 +165,30 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('🌱', style: const TextStyle(fontSize: 64)),
+          const Text('🌱', style: TextStyle(fontSize: 64)),
           const SizedBox(height: 16),
           const Text('Нет привычек', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Text(
             'Нажмите + чтобы добавить первую привычку',
+            style: TextStyle(color: Colors.grey.shade600),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRestDay() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('🛋️', style: TextStyle(fontSize: 64)),
+          const SizedBox(height: 16),
+          const Text('Сегодня выходной!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Text(
+            'На сегодня привычек не запланировано',
             style: TextStyle(color: Colors.grey.shade600),
           ),
         ],

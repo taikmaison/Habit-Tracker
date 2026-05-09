@@ -107,6 +107,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             _buildCard(children: [
               TextFormField(
                 controller: _titleCtrl,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
                 decoration: const InputDecoration(
                   labelText: 'Название привычки *',
                   border: InputBorder.none,
@@ -121,6 +124,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               const Divider(height: 1),
               TextFormField(
                 controller: _descCtrl,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.done,
+                autocorrect: false,
                 decoration: const InputDecoration(
                   labelText: 'Описание (необязательно)',
                   border: InputBorder.none,
